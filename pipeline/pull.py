@@ -11,6 +11,7 @@ Roughly ~5 minutes for a full citywide pull.
 """
 from __future__ import annotations
 
+import http.client
 import json
 import os
 import re
@@ -54,8 +55,28 @@ def http_get(url, params):
                 "Content-Type": "application/x-www-form-urlencoded",
             },
         )
-    with urllib.request.urlopen(req, timeout=120) as r:
-        return json.loads(r.read())
+    # DC's ArcGIS server sometimes drops a connection mid-download (run 46837001231, 2026-12-02: the parcel pull
+    # died on one dropped response). Retry dropped connections, timeouts and 429/5xx answers; anything else
+    # (a 4xx, bad JSON) still fails at once.
+    for attempt in range(RETRIES):
+        try:
+            with urllib.request.urlopen(req, timeout=120) as r:
+                return json.loads(r.read())
+        except urllib.error.HTTPError as e:
+            if e.code != 429 and e.code < 500 or attempt == RETRIES - 1:
+                raise
+            err = e
+        except (urllib.error.URLError, http.client.HTTPException, ConnectionError, TimeoutError) as e:
+            if attempt == RETRIES - 1:
+                raise
+            err = e
+        wait = RETRY_WAIT * 2 ** attempt
+        print(f"http_get: {type(err).__name__}: {err}; retry {attempt + 1}/{RETRIES - 1} in {wait}s", file=sys.stderr, flush=True)
+        time.sleep(wait)
+
+
+RETRIES = 5
+RETRY_WAIT = 10  # seconds; doubles each try (10, 20, 40, 80)
 
 
 def arcgis_query(layer_url, **params):
