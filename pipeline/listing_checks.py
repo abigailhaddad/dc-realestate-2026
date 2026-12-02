@@ -20,7 +20,8 @@ This script lists what still needs checking and classifies what has been checked
     python3 listing_checks.py classify    # verdict per sale -> .cache/shortlist.json
 
 Inputs: .cache/comps_screen.json (and .cache/flag_overpriced.json 'flagged').
-LISTINGS lives in .cache/listing_checks.json (gitignored: a list of flagged homes
+LISTINGS lives in CHECKS_DIR/listing_checks.json (default .cache/; the daily job uses the private
+repo dc-realestate-private: a list of flagged homes
 should not be published from a public repo). No owner names anywhere.
 
 Verdicts:
@@ -40,7 +41,7 @@ import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 CACHE = os.path.join(HERE, ".cache")
-LISTINGS = os.path.join(CACHE, "listing_checks.json")
+LISTINGS = os.path.join(os.environ.get("CHECKS_DIR") or CACHE, "listing_checks.json")
 OVER_ASK_KEEP = 0.10
 
 

@@ -11,8 +11,17 @@ Runs the full chain in dependency order, matching docs/overpriced_sales.md's
   4. County screens (each one pulls, screens, and explains in a single script)
                              counties/arlington.py, counties/maryland.py,
                              counties/fairfax.py
-  5. One legible summary     docs/daily_status.md (overwritten each run) and
-                             data/daily_status.json (small, committed aggregate)
+  5. Manual checks          manual_checks.py applies recorded listing checks
+                             (from CHECKS_DIR) to every screen's flags
+  6. Output                  PUBLIC, counts only: docs/daily_status.md,
+                             data/daily_status.json. PRIVATE (PRIVATE_OUT,
+                             default .cache/daily): the per-sale lists and
+                             todo.json, the queue for weekly_listing_check.py.
+
+The scheduled run lives in the private repo abigailhaddad/dc-realestate-private
+(its own Actions logs stay private: the steps print flagged addresses). It sets
+CHECKS_DIR and PRIVATE_OUT to folders there and pushes only the counts here.
+A list of flagged homes, even with no names, is not published from this repo.
 
 Deliberately NOT part of this chain (manual, local-only; never run in CI, never
 committed): pipeline/officials.py, pipeline/officials_dc_tax.py,
@@ -20,10 +29,7 @@ pipeline/check_flagged.py. Those look up ownership / the DC corporate registry
 and write owner names to pipeline/.cache/, which is gitignored on purpose.
 
 No owner, buyer, or seller name is read, computed, or written anywhere in this
-script. Addresses, prices, and dates are public property records already
-discussed by address in docs/overpriced_sales.md; nothing else identifying is
-added. See each called script's own docstring for exactly which fields it
-does and doesn't request.
+script.
 
     python3 run_daily.py
 """
@@ -34,6 +40,8 @@ import os
 import subprocess
 import sys
 import time
+
+import manual_checks
 from collections import Counter
 from datetime import datetime, timezone
 
@@ -43,8 +51,23 @@ CACHE = os.path.join(HERE, ".cache")
 DATA_DIR = os.path.join(REPO, "data")
 DOCS_DIR = os.path.join(REPO, "docs")
 
-STATUS_MD = os.path.join(DOCS_DIR, "daily_status.md")
-STATUS_JSON = os.path.join(DATA_DIR, "daily_status.json")
+STATUS_MD = os.path.join(DOCS_DIR, "daily_status.md")      # public: counts only
+STATUS_JSON = os.path.join(DATA_DIR, "daily_status.json")  # public: counts only
+# The per-sale lists (addresses, prices, why flagged) go here, never into this public repo. The daily job sets
+# PRIVATE_OUT to the private repo's daily/ folder; run by hand, they land in the gitignored .cache/.
+PRIVATE_OUT = os.environ.get("PRIVATE_OUT") or os.path.join(CACHE, "daily")
+FULL_MD = os.path.join(PRIVATE_OUT, "daily_status.md")
+FULL_JSON = os.path.join(PRIVATE_OUT, "daily_status.json")
+TODO_JSON = os.path.join(PRIVATE_OUT, "todo.json")
+
+# Screens whose flags are worth a weekly listing search: houses (and DC condos) priced far ABOVE comparables or
+# assessment. Low-side comps (mostly investors buying distressed houses), resold-lower, and non-house classes
+# (commercial, multifamily: no public listing to find) are left out.
+LISTING_SCREENS = {
+    "assessment + comps (house)", "comps, high side (house)", "comps, high side (condo)", "OTR 'Unusual' sale code",
+    "comps", "assessor-coded 'not a market sale' (N)", "county-coded off-market (no explanation check run)",
+    "assessor-coded atypical",
+}
 
 # Run order. Each entry is a path relative to pipeline/, invoked as its own
 # `python3` process (matching how every script here is designed to be run,
@@ -168,7 +191,7 @@ def dc_candidates():
             "jurisdiction": "DC", "screen": screen,
             "key": f"DC|{r['screen']}|{r.get('side', '')}|{r['ssl']}|{r['date']}",
             "date": r["date"], "price": r["price"], "address": r.get("address"),
-            "flag_reason": flag_reason, "explained": explained,
+            "flag_reason": flag_reason, "explained": explained, "class": r.get("class"),
             "reason": r.get("explained") or "no automated explanation found",
         })
     return out
@@ -434,28 +457,72 @@ def render_markdown(cands, prev, as_of, pulled):
     return "\n".join(lines)
 
 
+def needs_listing_check(c):
+    """Unexplained, no manual check recorded yet, and on a screen where a listing search can settle it."""
+    if c["explained"] or c.get("manual_check") or c["screen"] not in LISTING_SCREENS:
+        return False
+    return not (c["screen"] == "OTR 'Unusual' sale code" and c.get("class") not in ("house", "condo"))
+
+
+def render_public(cands, prev, as_of, pulled, n_manual):
+    """The public summary: counts only. No address, price, date or id of any flagged sale."""
+    now = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
+    unexplained = [c for c in cands if not c["explained"]]
+    prev_keys = set((prev or {}).get("unexplained_keys", []))
+    new = sum(c["key"] not in prev_keys for c in unexplained) if prev_keys else None
+    jur = sorted({c["jurisdiction"] for c in cands})
+    screens = sorted({(c["jurisdiction"], c["screen"]) for c in cands})
+    L = ["# Daily price-anomaly screen", "",
+         f"Last run: {now}. Sales from 2025-01-01 through each jurisdiction's latest data, in DC, Arlington (VA), "
+         "Montgomery + Prince George's (MD) and Fairfax (VA). Method: [`overpriced_sales.md`](./overpriced_sales.md).", "",
+         "This page gives counts only. The list of flagged sales is kept private: a flag is a reason to look, not a "
+         "finding, and most flagged sales turn out to have an ordinary explanation. No owner, buyer or seller name "
+         "is used anywhere in the screen.", "",
+         "| Jurisdiction | Latest sale in the data | 2025+ sales |", "|---|---|---|"]
+    L += [f"| {j} | {as_of.get(j) or 'n/a'} | {pulled.get(j) or 0:,} |" for j in pulled]
+    L += ["", f"**{len(cands):,} sale/screen flags** (one sale can be flagged by more than one screen); "
+          f"**{len(cands) - len(unexplained):,}** have an ordinary explanation, from automated checks or from "
+          f"{n_manual:,} manual listing checks; **{len(unexplained):,}** do not yet."
+          + (f" {new:,} of those are new since the last run." if new is not None else ""), "",
+          "| Jurisdiction | Screen | Flagged | Explained | Not yet explained |", "|---|---|---|---|---|"]
+    for j, sc in screens:
+        rows = [c for c in cands if c["jurisdiction"] == j and c["screen"] == sc]
+        e = sum(c["explained"] for c in rows)
+        L.append(f"| {j} | {sc} | {len(rows):,} | {e:,} | {len(rows) - e:,} |")
+    L += ["", "Most 'not yet explained' flags have simply not been checked: condo, multifamily and commercial sales "
+          "get no automated check, and the DC low-side comps screen mostly catches investors buying distressed houses. "
+          "High-side house flags get a listing search each week.", "",
+          "_Generated by `pipeline/run_daily.py`._", ""]
+    return "\n".join(L), {"generated_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+                          "as_of": as_of, "pulled_counts": pulled, "total_flagged": len(cands),
+                          "total_unexplained": len(unexplained), "manual_checks": n_manual,
+                          "new_unexplained_since_last_run": new,
+                          "flagged_by_jurisdiction": dict(Counter(c["jurisdiction"] for c in cands)),
+                          "unexplained_by_jurisdiction": dict(Counter(c["jurisdiction"] for c in unexplained))}
+
+
 def main():
     t0 = time.time()
-    prev = load(STATUS_JSON)  # yesterday's committed summary, if any, for diffing
+    prev = load(FULL_JSON)  # yesterday's private summary, if any, for "newly flagged"
 
     for script, args in STEPS:
         run_step(script, args)
 
     cands = dc_candidates() + county_candidates()
+    checks = manual_checks.load_checks()
+    n_applied = manual_checks.apply(cands, checks)
+    print(f"manual checks on file: {len(checks)}; explained {n_applied} more flags")
     as_of = as_of_dates()
     pulled = pulled_counts()
-
-    os.makedirs(DOCS_DIR, exist_ok=True)
-    os.makedirs(DATA_DIR, exist_ok=True)
-    with open(STATUS_MD, "w") as fh:
-        fh.write(render_markdown(cands, prev, as_of, pulled))
-    # Only unexplained candidates are stored here -- that's the "full list" the
-    # markdown promises for anything cut off its display cap, and it's also
-    # exactly the right set to diff against next run for "newly flagged"
-    # (a sale that was explained yesterday and is unexplained today should
-    # count as newly flagged, not get silently matched against yesterday's key).
     unexplained = [c for c in cands if not c["explained"]]
-    with open(STATUS_JSON, "w") as fh:
+
+    # Private: the full per-sale lists.
+    os.makedirs(PRIVATE_OUT, exist_ok=True)
+    with open(FULL_MD, "w") as fh:
+        fh.write(render_markdown(cands, prev, as_of, pulled))
+    # Only unexplained candidates are stored as the full list -- it's also the set to diff against next run for
+    # "newly flagged" (a sale explained yesterday and unexplained today counts as newly flagged).
+    with open(FULL_JSON, "w") as fh:
         json.dump({
             "generated_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
             "as_of": as_of, "pulled_counts": pulled,
@@ -464,8 +531,22 @@ def main():
             "unexplained_by_jurisdiction": dict(Counter(c["jurisdiction"] for c in unexplained)),
             "candidates": unexplained,
         }, fh, indent=1)
+    prev_keys = {c["key"] for c in (prev or {}).get("candidates", [])}
+    todo = [dict(c, new=c["key"] not in prev_keys) for c in unexplained if needs_listing_check(c)]
+    todo.sort(key=lambda c: (not c["new"], -(c["price"] or 0)))
+    with open(TODO_JSON, "w") as fh:
+        json.dump(todo, fh, indent=1)
 
-    print(f"\nWrote {STATUS_MD} and {STATUS_JSON}")
+    # Public: counts only.
+    md, js = render_public(cands, {"unexplained_keys": list(prev_keys)} if prev else None, as_of, pulled, len(checks))
+    os.makedirs(DOCS_DIR, exist_ok=True)
+    os.makedirs(DATA_DIR, exist_ok=True)
+    with open(STATUS_MD, "w") as fh:
+        fh.write(md)
+    with open(STATUS_JSON, "w") as fh:
+        json.dump(js, fh, indent=1)
+
+    print(f"\nWrote {FULL_MD}, {FULL_JSON}, {TODO_JSON} ({len(todo)} to check) and the public counts")
     print(f"Total runtime: {time.time() - t0:.0f}s")
 
 
