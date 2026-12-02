@@ -2,7 +2,7 @@
 Automatic "own sale history" check for shortlisted sales.
 
 Why (2026-11-21): in the hand-run listing checks, two "no listing found" sales
-(two of them) turned out to be houses whose price had
+turned out to be houses whose price had
 risen steadily across every recorded sale; the comps screen had flagged them
 only because DC's CAMA size understates them. Checking the property's own
 history first saves a web search and avoids calling an ordinary sale odd.
