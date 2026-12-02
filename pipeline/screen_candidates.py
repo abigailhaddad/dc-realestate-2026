@@ -62,8 +62,20 @@ def q(url, where, fields):
         offset += len(f)
 
 
+def check_permit_layers():
+    """Stop if a permit layer is empty. On 2026-12-02 DC's FEEDS/DCRA layers 15-18 briefly returned no records at
+    all; the screen read that as "no construction permits anywhere", so every flag a permit would have explained
+    came back unexplained, with no error. Each year has tens of thousands of permits."""
+    for yr, lyr in PERMIT_LAYERS.items():
+        n = http_get(f"{PERMITS}/{lyr}/query", {"where": "1=1", "returnCountOnly": "true", "f": "json"}).get("count")
+        if not n:
+            raise SystemExit(f"DC permit layer {lyr} ({yr}) returned {n!r} records; stopping rather than treating "
+                             "every sale as having no permits. Re-run once DC's permit feed is back.")
+
+
 def construction_permits(ssls):
     """{ssl: [(issue_date, type, subtype, desc)]} for construction-type permits, 2023-2026."""
+    check_permit_layers()
     out = defaultdict(list)
     for yr, lyr in PERMIT_LAYERS.items():
         for chunk in in_chunks(sorted(ssls), 150):
