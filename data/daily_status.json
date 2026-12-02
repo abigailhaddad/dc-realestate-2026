@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-12-02T10:42:48+00:00",
+ "generated_at": "2026-12-02T11:58:12+00:00",
  "as_of": {
   "DC": "2026-11-20",
   "Arlington, VA": "2026-11-25",
@@ -15,7 +15,7 @@
  "total_flagged": 2053,
  "total_unexplained": 985,
  "manual_checks": 147,
- "new_unexplained_since_last_run": null,
+ "new_unexplained_since_last_run": 0,
  "flagged_by_jurisdiction": {
   "DC": 1414,
   "Arlington, VA": 77,
