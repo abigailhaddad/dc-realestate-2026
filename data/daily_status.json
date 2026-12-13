@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-12-12T03:35:28+00:00",
+ "generated_at": "2026-12-13T02:11:27+00:00",
  "as_of": {
   "DC": "2026-12-03",
   "Arlington, VA": "2026-12-09",
@@ -8,14 +8,14 @@
  },
  "pulled_counts": {
   "DC": 17586,
-  "Arlington, VA": 5419,
+  "Arlington, VA": 5422,
   "Montgomery + Prince George's, MD": 70507,
   "Fairfax, VA": 25676
  },
  "total_flagged": 2097,
  "total_unexplained": 1009,
  "manual_checks": 148,
- "new_unexplained_since_last_run": 11,
+ "new_unexplained_since_last_run": 0,
  "flagged_by_jurisdiction": {
   "DC": 1453,
   "Arlington, VA": 78,
