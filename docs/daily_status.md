@@ -1,17 +1,17 @@
 # Daily price-anomaly screen
 
-Last run: 2026-12-14 02:09 UTC. Sales from 2025-01-01 through each jurisdiction's latest data, in DC, Arlington (VA), Montgomery + Prince George's (MD) and Fairfax (VA). Method: [`overpriced_sales.md`](./overpriced_sales.md).
+Last run: 2026-12-15 07:51 UTC. Sales from 2025-01-01 through each jurisdiction's latest data, in DC, Arlington (VA), Montgomery + Prince George's (MD) and Fairfax (VA). Method: [`overpriced_sales.md`](./overpriced_sales.md).
 
 This page gives counts only. The list of flagged sales is kept private: a flag is a reason to look, not a finding, and most flagged sales turn out to have an ordinary explanation. No owner, buyer or seller name is used anywhere in the screen.
 
 | Jurisdiction | Latest sale in the data | 2025+ sales |
 |---|---|---|
-| DC | 2026-12-03 | 17,586 |
+| DC | 2026-12-03 | 17,594 |
 | Arlington, VA | 2026-12-09 | 5,422 |
 | Montgomery + Prince George's, MD | 2026-11-18 | 70,507 |
 | Fairfax, VA | 2026-09-15 | 25,676 |
 
-**2,097 sale/screen flags** (one sale can be flagged by more than one screen); **1,088** have an ordinary explanation, from automated checks or from 148 manual listing checks; **1,009** do not yet. 0 of those are new since the last run.
+**2,092 sale/screen flags** (one sale can be flagged by more than one screen); **1,084** have an ordinary explanation, from automated checks or from 148 manual listing checks; **1,008** do not yet. 3 of those are new since the last run.
 
 | Jurisdiction | Screen | Flagged | Explained | Not yet explained |
 |---|---|---|---|---|
@@ -28,7 +28,7 @@ This page gives counts only. The list of flagged sales is kept private: a flag i
 | DC | comps, high side (condo) | 110 | 18 | 92 |
 | DC | comps, high side (house) | 101 | 72 | 29 |
 | DC | comps, low side (condo) | 163 | 6 | 157 |
-| DC | comps, low side (house) | 853 | 369 | 484 |
+| DC | comps, low side (house) | 848 | 365 | 483 |
 | Fairfax, VA | assessor-coded atypical | 18 | 17 | 1 |
 | Montgomery, MD | comps | 254 | 228 | 26 |
 | Montgomery, MD | non-arms-length, priced above assessment | 53 | 29 | 24 |
