@@ -1,17 +1,17 @@
 # Daily price-anomaly screen
 
-Last run: 2026-12-16 20:00 UTC. Sales from 2025-01-01 through each jurisdiction's latest data, in DC, Arlington (VA), Montgomery + Prince George's (MD) and Fairfax (VA). Method: [`overpriced_sales.md`](./overpriced_sales.md).
+Last run: 2026-12-17 16:44 UTC. Sales from 2025-01-01 through each jurisdiction's latest data, in DC, Arlington (VA), Montgomery + Prince George's (MD) and Fairfax (VA). Method: [`overpriced_sales.md`](./overpriced_sales.md).
 
 This page gives counts only. The list of flagged sales is kept private: a flag is a reason to look, not a finding, and most flagged sales turn out to have an ordinary explanation. No owner, buyer or seller name is used anywhere in the screen.
 
 | Jurisdiction | Latest sale in the data | 2025+ sales |
 |---|---|---|
-| DC | 2026-12-08 | 17,693 |
+| DC | 2026-12-09 | 17,751 |
 | Arlington, VA | 2026-12-11 | 5,431 |
 | Montgomery + Prince George's, MD | 2026-11-18 | 70,507 |
 | Fairfax, VA | 2026-09-15 | 25,676 |
 
-**2,095 sale/screen flags** (one sale can be flagged by more than one screen); **1,086** have an ordinary explanation, from automated checks or from 148 manual listing checks; **1,009** do not yet. 11 of those are new since the last run.
+**2,101 sale/screen flags** (one sale can be flagged by more than one screen); **1,084** have an ordinary explanation, from automated checks or from 148 manual listing checks; **1,017** do not yet. 10 of those are new since the last run.
 
 | Jurisdiction | Screen | Flagged | Explained | Not yet explained |
 |---|---|---|---|---|
@@ -19,16 +19,16 @@ This page gives counts only. The list of flagged sales is kept private: a flag i
 | Arlington, VA | comps | 58 | 55 | 3 |
 | Arlington, VA | county-coded off-market (no explanation check run) | 5 | 2 | 3 |
 | DC | OTR 'Unusual' sale code | 51 | 31 | 20 |
-| DC | assessment + comps (house) | 73 | 66 | 7 |
+| DC | assessment + comps (house) | 74 | 66 | 8 |
 | DC | assessment ratio (condo) | 5 | 0 | 5 |
 | DC | assessment ratio (multifamily) | 5 | 0 | 5 |
-| DC | assessment ratio (other) | 11 | 0 | 11 |
+| DC | assessment ratio (other) | 13 | 0 | 13 |
 | DC | assessment ratio (parking) | 5 | 0 | 5 |
-| DC | bought high, resold lower | 79 | 14 | 65 |
+| DC | bought high, resold lower | 80 | 14 | 66 |
 | DC | comps, high side (condo) | 110 | 18 | 92 |
-| DC | comps, high side (house) | 102 | 72 | 30 |
-| DC | comps, low side (condo) | 163 | 6 | 157 |
-| DC | comps, low side (house) | 847 | 366 | 481 |
+| DC | comps, high side (house) | 103 | 71 | 32 |
+| DC | comps, low side (condo) | 165 | 6 | 159 |
+| DC | comps, low side (house) | 846 | 365 | 481 |
 | Fairfax, VA | assessor-coded atypical | 18 | 17 | 1 |
 | Montgomery, MD | comps | 254 | 228 | 26 |
 | Montgomery, MD | non-arms-length, priced above assessment | 53 | 29 | 24 |
