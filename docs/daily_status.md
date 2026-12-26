@@ -1,6 +1,6 @@
 # Daily price-anomaly screen
 
-Last run: 2026-12-25 17:19 UTC. Sales from 2025-01-01 through each jurisdiction's latest data, in DC, Arlington (VA), Montgomery + Prince George's (MD) and Fairfax (VA). Method: [`overpriced_sales.md`](./overpriced_sales.md).
+Last run: 2026-12-26 16:35 UTC. Sales from 2025-01-01 through each jurisdiction's latest data, in DC, Arlington (VA), Montgomery + Prince George's (MD) and Fairfax (VA). Method: [`overpriced_sales.md`](./overpriced_sales.md).
 
 This page gives counts only. The list of flagged sales is kept private: a flag is a reason to look, not a finding, and most flagged sales turn out to have an ordinary explanation. No owner, buyer or seller name is used anywhere in the screen.
 
@@ -11,7 +11,7 @@ This page gives counts only. The list of flagged sales is kept private: a flag i
 | Montgomery + Prince George's, MD | 2026-11-18 | 70,507 |
 | Fairfax, VA | 2026-09-15 | 25,676 |
 
-**1,094 sale/screen flags** (one sale can be flagged by more than one screen); **582** have an ordinary explanation, from automated checks or from 148 manual listing checks; **512** do not yet. 8 of those are new since the last run.
+**1,094 sale/screen flags** (one sale can be flagged by more than one screen); **582** have an ordinary explanation, from automated checks or from 148 manual listing checks; **512** do not yet. 0 of those are new since the last run.
 
 | Jurisdiction | Screen | Flagged | Explained | Not yet explained |
 |---|---|---|---|---|
