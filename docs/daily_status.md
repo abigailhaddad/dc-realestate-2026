@@ -1,13 +1,13 @@
 # Daily price-anomaly screen
 
-Last run: 2026-12-30 17:48 UTC. Sales from 2025-01-01 through each jurisdiction's latest data, in DC, Arlington (VA), Montgomery + Prince George's (MD) and Fairfax (VA). Method: [`overpriced_sales.md`](./overpriced_sales.md).
+Last run: 2026-12-31 18:03 UTC. Sales from 2025-01-01 through each jurisdiction's latest data, in DC, Arlington (VA), Montgomery + Prince George's (MD) and Fairfax (VA). Method: [`overpriced_sales.md`](./overpriced_sales.md).
 
 This page gives counts only. The list of flagged sales is kept private: a flag is a reason to look, not a finding, and most flagged sales turn out to have an ordinary explanation. No owner, buyer or seller name is used anywhere in the screen.
 
 | Jurisdiction | Latest sale in the data | 2025+ sales |
 |---|---|---|
 | DC | 2026-12-17 | 17,896 |
-| Arlington, VA | 2026-12-28 | 5,515 |
+| Arlington, VA | 2026-12-29 | 5,523 |
 | Montgomery + Prince George's, MD | 2026-11-18 | 70,507 |
 | Fairfax, VA | 2026-09-15 | 25,676 |
 
@@ -16,7 +16,7 @@ This page gives counts only. The list of flagged sales is kept private: a flag i
 | Jurisdiction | Screen | Flagged | Explained | Not yet explained |
 |---|---|---|---|---|
 | Arlington, VA | assessor-coded 'not a market sale' (N) | 15 | 13 | 2 |
-| Arlington, VA | comps | 55 | 51 | 4 |
+| Arlington, VA | comps | 56 | 52 | 4 |
 | Arlington, VA | county-coded off-market (no explanation check run) | 5 | 2 | 3 |
 | DC | OTR 'Unusual' sale code | 53 | 31 | 22 |
 | DC | assessment + comps (house) | 73 | 66 | 7 |
@@ -28,7 +28,7 @@ This page gives counts only. The list of flagged sales is kept private: a flag i
 | DC | comps, high side (condo) | 112 | 18 | 94 |
 | DC | comps, high side (house) | 104 | 72 | 32 |
 | DC | comps, low side (condo) | 166 | 6 | 160 |
-| DC | comps, low side (house) | 849 | 369 | 480 |
+| DC | comps, low side (house) | 848 | 368 | 480 |
 | Fairfax, VA | assessor-coded atypical | 18 | 17 | 1 |
 | Montgomery, MD | comps | 254 | 229 | 25 |
 | Montgomery, MD | non-arms-length, priced above assessment | 53 | 29 | 24 |
